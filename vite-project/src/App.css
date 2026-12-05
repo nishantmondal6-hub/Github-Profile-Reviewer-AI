@@ -23,9 +23,6 @@
     padding-left: 50px;
 
 
-
-
-
 }
 .w {
     font-size: 20px;
@@ -38,8 +35,149 @@
     margin-bottom: 4044px;
 
 }
+.heros {
+    display: table;
+
+}
+.stats {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    padding-top: 10px;
+
+}
+
+.stars {
+    border-radius:15px;
+    background-color: blue;
+    width: 240px;
+    height: 13vh;
+    text-align: right;
+
+}
 
 .repos {
     border-radius: 15px;
+    background-color: blue;;
+    width: 240px;
+    height: 13vh;
+    text-align: right;
+}
+.t {
+    padding-right: 40px;
+}
+
+.star {
+    padding-right: 65px;
+
+}
+.follow {
+    border-radius: 15px;
+    background-color: blue;
+    width: 240px;
+    height: 13vh;
+    text-align: right;
+
+}
+.f {
+    padding-right: 50px;
+
+}
+.following {
+    border-radius: 15px;
+    background-color: blue;
+    width: 240px;
+    height: 13vh;
+    text-align: right;
+
+}
+
+.profiles {
+    border-radius: 15px;
+    background-color: rgb(0, 0, 235);
+    width: 290px;
+    height: 13vh;
+    text-align: right;
+
+}
+.fo {
+    padding-right: 30px;
+
+}
+.profile {
+    padding-right: 30px;
+
+}
+
+.statss {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    padding-top: 10px;
+
+}
+
+.contri {
+    border-radius: 15px;
+    background-color: blue;
+    width: 560px;
+    height: 23vh;
+
+}
+.con {
+    padding-left: 80px;
+
+}
+.lang {
+    border-radius: 15px;
+    background-color: blue;
+    width: 350px;
+    height: 23vh;
+
+}
+.lan {
+    padding-left: 60px;
+
+
+}
+.heat {
+    border-radius: 15px;
+    background-color: blue;
+    width: 400px;
+    height: 23vh;
+
+}
+.map {
+    padding-left: 60px;
+
+}
+.statsss {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+    padding-top: 10px;
+}
+.tooo {
+    border-radius: 15px;
+    background-color: blue;
+    width: 800px;
+    height: 22vh;
+
+}
+
+.repo {
+    padding-left: 70px;
+
+}
+
+.AI {
+    border-radius: 15px;
+    background-color: blue;
+    width: 500px;
+    height: 31vh;
+
+}
+.review {
+    padding-left: 70px;
     
 }
