@@ -58,17 +58,17 @@
 
 .repos {
     border-radius: 15px;
-    background-color: blue;;
+    background-color: blue;
     width: 240px;
     height: 13vh;
     text-align: right;
 }
 .t {
-    padding-right: 40px;
+    padding-right: 20px;
 }
 
 .star {
-    padding-right: 65px;
+    padding-right: 60px;
 
 }
 .follow {
@@ -80,7 +80,7 @@
 
 }
 .f {
-    padding-right: 50px;
+    padding-right: 30px;
 
 }
 .following {
@@ -125,7 +125,9 @@
 
 }
 .con {
-    padding-left: 80px;
+    padding-left: 75px;
+    padding-top: 5px;
+
 
 }
 .lang {
@@ -136,9 +138,8 @@
 
 }
 .lan {
-    padding-left: 60px;
-
-
+    padding-left: 80px;
+    padding-top: 5px;
 }
 .heat {
     border-radius: 15px;
@@ -148,7 +149,9 @@
 
 }
 .map {
-    padding-left: 60px;
+    padding-left: 62px;
+    padding-top: 9px;
+
 
 }
 .statsss {
@@ -161,12 +164,13 @@
     border-radius: 15px;
     background-color: blue;
     width: 800px;
-    height: 22vh;
+    height: 23vh;
 
 }
 
 .repo {
-    padding-left: 70px;
+    padding-left: 75px;
+    padding-top: 4px;
 
 }
 
@@ -178,6 +182,60 @@
 
 }
 .review {
-    padding-left: 70px;
+    padding-left: 80px;
+    padding-top: 4px;
     
+}
+.cal {
+    position: absolute;
+    right: 1210px;
+    top: 280px;
+}
+.st {
+    position: absolute;
+    right: 950px;
+    top: 280px;
+
+}
+.fol {
+    position: absolute;
+    right: 705px;
+    top: 280px;
+
+}
+.foll {
+    position: absolute;
+    right: 460px;
+    top: 280px;
+
+}
+.co {
+    position: absolute;
+    left: 20px;
+    top: 385px;
+
+}
+.langu {
+    position: absolute;
+    left: 565px;
+    top: 385px;
+}
+.hm {
+    position: absolute;
+    right: 315px;
+    top: 385px;
+
+}
+
+.tr {
+    position: absolute;
+    left: 20px;
+    top: 592px;
+
+}
+.air {
+    position: absolute;
+    left: 810px;
+    top: 592px;
+
 }
