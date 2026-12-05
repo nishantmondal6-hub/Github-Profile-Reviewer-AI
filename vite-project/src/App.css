@@ -1,0 +1,45 @@
+.top {
+    display: flex;
+    gap: 10px;
+}
+
+.r {
+    color: blue;
+    font-size: 50px;
+
+
+}
+
+.g {
+    font-size: 50px;
+
+}
+.bar {
+    border-radius: 15px;
+    background-color: blue;
+    height: 18vh;
+    text-align: left;
+    padding-top: 25px;
+    padding-left: 50px;
+
+
+
+
+
+}
+.w {
+    font-size: 20px;
+    margin-bottom: 100px;
+
+    
+}
+
+.n {
+    margin-bottom: 4044px;
+
+}
+
+.repos {
+    border-radius: 15px;
+    
+}
