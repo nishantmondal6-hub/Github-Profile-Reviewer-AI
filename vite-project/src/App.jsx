@@ -1,13 +1,15 @@
 
 import './App.css'
-import calendar from './assets/calendar (3).png'
-import star from './assets/star (1).png'
-import user from './assets/users (1).png'
-import chart from './assets/chart-column-big (2).png'
-import code from './assets/code-xml (1).png'
-import flame from './assets/flame (2).png'
-import trophy from './assets/trophy (1).png'
-import sparkle from './assets/sparkles.png'
+import calendar from './assets/calendar.svg'
+import star from './assets/star.svg'
+import user from './assets/users.svg'
+import chart from './assets/chart.svg'
+import code from './assets/code.svg'
+import flame from './assets/flame.svg'
+import trophy from './assets/trophy.svg'
+import sparkle from './assets/sparkle.svg'
+
+
 
 function App() {
  
