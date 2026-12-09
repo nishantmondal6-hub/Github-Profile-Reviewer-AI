@@ -9,7 +9,7 @@ import flame from './assets/flame.svg'
 import trophy from './assets/trophy.svg'
 import sparkle from './assets/sparkle.svg'
 import back from './assets/barback.jpeg'
-
+import DonutCharts from "./charts"
 
 
 function App() {
@@ -20,6 +20,7 @@ function App() {
     <div className="top">
       <span className="g">GitHub</span>
       <span className="r">Reviewer</span>
+      
       </div>
 
     <div className="bar">
@@ -28,10 +29,12 @@ function App() {
         <h1>Nishant Mondal</h1>
       </span>
       <span className="s">Let's Explore your Profile how you're doing!</span>
+      
 
     </div>
 
     <div className="stats">
+       
 
     <div className="repos">
       
@@ -64,8 +67,12 @@ function App() {
       <h3 className="fo">Total Following</h3>
     </div>
 
+     
+ 
+
     <div className="profiles">
       <h3 className="profile">Profile Score</h3>
+       <DonutCharts />
     </div>
     </div>
 

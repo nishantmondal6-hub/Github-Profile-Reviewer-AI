@@ -1,9 +1,20 @@
 
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 import requests
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 from groq import Groq
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=env_path)
@@ -16,6 +27,7 @@ if not api_key:
 client = Groq(api_key=api_key)
 
 base_url = "https://api.github.com/users/"
+
 
 def profile_review(profile_data):
     prompt = f"""
@@ -49,32 +61,40 @@ def profile_review(profile_data):
 
     return chat_completion.choices[0].message.content
 
-def get_user_info(name):
-    url = f"{base_url}{name}"
 
-    response = requests.get(
-        url,
-        headers={
-            "Accept": "application/vnd.github+json"
-        },
-        timeout=15
-    )
+@app.post("/review")
+def get_user_info(request: dict):
+    try:
+        name = request.get("username")
 
-    if response.status_code == 404:
-        print("GitHub user not found!")
-        return
+        if not name:
+            return {"error": "Username is required"}
 
-    if response.status_code != 200:
-        print("Error fetching GitHub profile:", response.status_code)
-        return
+        url = f"{base_url}{name}"
 
-    data = response.json()
+        response = requests.get(
+            url,
+            headers={
+                "Accept": "application/vnd.github+json"
+            },
+            timeout=15
+        )
 
-    review = profile_review(data)
+        if response.status_code == 404:
+            return {"error": "GitHub user not found!"}
 
-    print("\n===== GITHUB PROFILE REVIEW =====\n")
-    print(review)
+        if response.status_code != 200:
+            return {"error": f"GitHub API error: {response.status_code}"}
 
-user_name = "nishantmondal6-hub"
+        data = response.json()
 
-get_user_info(user_name)
+        review = profile_review(data)
+
+        return {
+            "username": name,
+            "profile": data,
+            "review": review
+        }
+
+    except Exception as e:
+        return {"error": str(e)}
