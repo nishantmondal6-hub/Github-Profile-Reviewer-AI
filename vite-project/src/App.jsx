@@ -8,6 +8,7 @@ import code from './assets/code.svg'
 import flame from './assets/flame.svg'
 import trophy from './assets/trophy.svg'
 import sparkle from './assets/sparkle.svg'
+import back from './assets/barback.jpeg'
 
 
 
@@ -35,6 +36,7 @@ function App() {
     <div className="repos">
       
        <span className="cal">
+        
         <img src={calendar}></img>
        </span>
       
