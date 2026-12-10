@@ -301,4 +301,66 @@ body {
 }
 
 
+.sco {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    text-align: center;
+    pointer-events: none;
+}
 
+.sco h2 {
+    margin: 0;
+    font-size: 24px;
+    color: white;
+}
+.shape {
+    color: white;
+    font-size: 35px;
+    position: relative;
+    top: -45%;
+    right: 33%;
+
+}
+.suuuu {
+    color: white;
+    font-size: 35px;
+    position: relative;
+    top: -45%;
+    right: 33%;
+
+}
+
+.form {
+    position: relative;
+    left: 150px;
+}
+
+.tro {
+    color: white;
+    font-size: 35px;
+    position: relative;
+    top: -45%;
+    left: -75px;
+
+
+}
+
+
+
+.stop {
+    color: white;
+    font-size: 35px;
+    position: relative;
+    top: -45%;
+    left: -75px;
+}
+
+.LangCharts {
+    position: relative;
+    top: -42px;
+    left: -20px;
+
+}

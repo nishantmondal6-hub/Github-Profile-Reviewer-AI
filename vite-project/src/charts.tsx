@@ -2,7 +2,7 @@ import React from 'react';
 import { Pie,PieChart,Cell,Tooltip,ResponsiveContainer} from 'recharts';
 
 const DonutCharts = () => {
-  const score = 50;
+  const score = 10;
   const maxscore = 100;
 
   const data = [
@@ -12,6 +12,7 @@ const DonutCharts = () => {
   ];
   const colors = ["#0066FF", "white"]
   return (
+    <>
     <div className="DonutCharts" style={{width:"50%", height:180}}>
       <ResponsiveContainer>
         <PieChart>
@@ -27,12 +28,21 @@ const DonutCharts = () => {
           >
             <Tooltip/>
             {data.map((curitem,i)=>{
-              return <Cell fill={colors[i]}/>
+              return <Cell key={curitem.name} fill={colors[i]}/>
             })}
           </Pie>
         </PieChart>
       </ResponsiveContainer>
+
+      <div className="sco">
+      <h2>{score}/100</h2>
     </div>
+    </div>
+    
+    
+    
+    </>
+    
   )
 }
 

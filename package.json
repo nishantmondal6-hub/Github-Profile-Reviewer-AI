@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "react-github-calendar": "^5.0.9",
     "recharts": "^3.11.3"
   }
 }

@@ -62,20 +62,20 @@ def profile_review(profile_data):
     return chat_completion.choices[0].message.content
 
 
+
 @app.post("/review")
 def get_user_info(request: dict):
     try:
-        name = request.get("username")
+        name = request.get("username", "").strip()
 
         if not name:
             return {"error": "Username is required"}
 
-        url = f"{base_url}{name}"
-
         response = requests.get(
-            url,
+            f"{base_url}{name}",
             headers={
-                "Accept": "application/vnd.github+json"
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "GitHub-Profile-Reviewer"
             },
             timeout=15
         )
@@ -83,18 +83,49 @@ def get_user_info(request: dict):
         if response.status_code == 404:
             return {"error": "GitHub user not found!"}
 
-        if response.status_code != 200:
-            return {"error": f"GitHub API error: {response.status_code}"}
+        if response.status_code == 403:
+            return {"error": "GitHub API rate limit reached. Try again later."}
 
-        data = response.json()
+        response.raise_for_status()
 
-        review = profile_review(data)
+        profile_data = response.json()
+        
+        repos_response = requests.get(
+            f"{base_url}{name}/repos",
+            headers={
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "GitHub-Profile-Reviewer"
+                },
+                
+                params={"per_page": 100, "page": 1},
+                
+                timeout=15
+                )
+
+        repos_response.raise_for_status()
+        
+        repos = repos_response.json()
+        
+        total_stars = sum(
+    repo.get("stargazers_count", 0) for repo in repos
+)
+
+        try:
+            review = profile_review(profile_data)
+        except Exception as ai_error:
+            print("AI Review Error:", ai_error)
+            review = "AI review temporarily unavailable."
 
         return {
             "username": name,
-            "profile": data,
-            "review": review
+            "profile": profile_data,
+            "review": review,
+            "total_stars": total_stars
         }
 
+    except requests.exceptions.RequestException as e:
+        return {"error": f"GitHub API request failed: {str(e)}"}
+
     except Exception as e:
-        return {"error": str(e)}
+        print("Backend Error:", e)
+        return {"error": "Something went wrong on the server."}
