@@ -12,6 +12,8 @@ import sparkle from './assets/sparkle.svg'
 import back from './assets/barback.jpeg'
 import DonutCharts from "./charts"
 import LangCharts from "./piechart"
+import Activitymap from "./ActivityHeatmap.jsx";
+import AreaChartGitHub from "./Areachart.jsx";
 
 
 
@@ -183,6 +185,7 @@ function App() {
           <img src={chart}></img>
         </span>
         <h3 className="con">Contribution Activity</h3>
+        <AreaChartGitHub username={username} />
       </div>
       <div className="lang">
         <span className="langu">
@@ -196,6 +199,7 @@ function App() {
           <img src={flame}></img>
         </span>
         <h3 className="map">Activity HeatMap</h3>
+        <Activitymap username={githubData?.login} />
       </div>
       
     </div>

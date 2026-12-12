@@ -338,6 +338,19 @@ body {
     left: 150px;
 }
 
+.form input {
+    width: 240px;
+    border-radius: 15px;
+    height: 23px;
+    background-color: rgb(235, 235, 235);
+    color: white;
+
+}
+.form button {
+    border-radius: 15px;
+    height: 23px;
+}
+
 .tro {
     color: white;
     font-size: 35px;
@@ -363,4 +376,64 @@ body {
     top: -42px;
     left: -20px;
 
+}
+
+.heat {
+    min-width: 0;
+    overflow: hidden;
+    
+}
+
+.activitymap {
+    width: 100%;
+    height: 550px;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+    box-sizing: border-box;
+    color: white;
+
+}
+
+.activitymap svg {
+    max-width: 100%;
+    height: auto;
+}
+
+.hello {
+    color: white;
+    padding-left: 40px;
+}
+
+.AreaChartGitHub {
+    width: 100%;
+    height: 180px;
+    padding: 5px;
+    box-sizing: border-box;
+    margin-top: -15px;
+}
+
+.chart-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: white;
+    padding: 0 8px;
+}
+
+.chart-total span {
+    font-size: 12px;
+    color: #aaa;
+}
+
+.chart-total h3 {
+    font-size: 16px;
+    margin: 0;
+    color: #60a5fa;
+}
+
+.chart-message {
+    color: white;
+    padding: 20px;
+    font-size: 13px;
 }
