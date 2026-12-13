@@ -2,7 +2,7 @@
   
   "services": {
     "frontend": {
-      "root": "vite-project/",
+      "root":"./vite-project",
       "framework": "vite",
       "rewrites": [
         {
