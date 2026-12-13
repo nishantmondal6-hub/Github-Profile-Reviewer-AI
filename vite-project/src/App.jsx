@@ -10,7 +10,6 @@ import flame from './assets/flame.svg'
 import trophy from './assets/trophy.svg'
 import sparkle from './assets/sparkle.svg'
 import document from './assets/document.svg'
-import back from './assets/barback.jpeg'
 import DonutCharts from "./charts"
 import LangCharts from "./piechart"
 import Activitymap from "./ActivityHeatmap.jsx";
@@ -29,7 +28,11 @@ function HomePage() {
   const [error, setError] = useState("");
   const [totalStars, setTotalStars] = useState(0);
   const [review, setReview] = useState("");
+  const [profileScore, setProfileScore] = useState(0);
+  const [languageData, setLanguageData] = useState({});
+ 
   const navigate = useNavigate();
+
 
   const fetchGithub = async (e) => {
     e.preventDefault();
@@ -54,6 +57,8 @@ function HomePage() {
         });
 
         const data = await response.json();
+        setLanguageData(data.languages);
+        setProfileScore(data.profile_score);
 
 
         if (!response.ok || data.error) {
@@ -182,7 +187,7 @@ function HomePage() {
 
     <div className="profiles">
       <h3 className="profile">Profile Score</h3>
-       <DonutCharts />
+       <DonutCharts score={profileScore} />
     </div>
     </div>
 
@@ -200,7 +205,7 @@ function HomePage() {
           <img src={code} alt="" />
         </span>
         <h3 className="lan">Language Breakdown</h3>
-        <LangCharts />
+        <LangCharts languages={languageData} />
       </div>
       <div className="heat">
         <span className="hm">

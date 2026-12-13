@@ -3,23 +3,42 @@ import { Pie,PieChart,Cell,Tooltip,ResponsiveContainer} from 'recharts';
 
 
 
-const LangCharts = () => {
+const LangCharts = ({ languages = {} }) => {
 
-    const data = [
+const dummyData = [
     { name: "Python", value: 40 },
     { name: "JavaScript", value: 30 },
-    { name: "Css", value: 10},
-    { name: "others", value: 20 },
-
+    { name: "CSS", value: 15 },
+    { name: "TypeScript", value: 15 }
 ];
 
+const realData = Object.entries(languages).map(([name, value]) => ({
+    name,
+    value: Number(value)
+}));
+
+const data = realData.length > 0 ? realData : dummyData;
 const colors = [ "blue", "green", "yellow", "red" ];
 
 
 
   
   return (
-     <div className="LangCharts" style={{width:"70%", height:200}}>
+     <div
+  className="LangCharts"
+  style={{
+    width: "100%",
+    height: 200,
+    display: "flex",
+    alignItems: "center",
+    gap: "10px"
+  }}
+>
+
+  <div style={{ width: "65%", height: 200 }}>
+
+
+  
 
       <ResponsiveContainer>
         <PieChart>
@@ -40,6 +59,33 @@ const colors = [ "blue", "green", "yellow", "red" ];
           </Pie>
         </PieChart>
       </ResponsiveContainer>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+  {data.map((item, i) => (
+    <div
+      key={item.name}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: "7px",
+        fontSize: "12px",
+        color: "white"
+      }}
+    >  
+      <div
+        style={{
+          width: "10px",
+          height: "10px",
+          backgroundColor: colors[i % colors.length],
+          borderRadius: "3px"
+        }}
+      />
+
+      <span>{item.name}</span>
+    </div>
+  ))}
+</div>
     </div>
     
   )

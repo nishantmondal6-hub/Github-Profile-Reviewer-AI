@@ -13,7 +13,7 @@ import {
 function AreaChartGitHub({ username }) {
   const [data, setData] = useState([]);
   const [totalContributions, setTotalContributions] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -36,6 +36,10 @@ function AreaChartGitHub({ username }) {
         );
 
         const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Failed to fetch contributions");
+        }
 
         if (result.error) {
     throw new Error(
@@ -62,6 +66,10 @@ function AreaChartGitHub({ username }) {
 
     fetchContributions();
   }, [username]);
+
+  if (!username) {
+    return <div className="chart-message">Search for a GitHub profile to see contributions.</div>;
+  }
 
   if (loading) {
     return <div className="chart-message">Loading contributions...</div>;

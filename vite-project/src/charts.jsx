@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pie,PieChart,Cell,Tooltip,ResponsiveContainer} from 'recharts';
 
-const DonutCharts = () => {
-  const score = 10;
+const DonutCharts = ({ score = 0 }) => {
+
   const maxscore = 100;
 
   const data = [
