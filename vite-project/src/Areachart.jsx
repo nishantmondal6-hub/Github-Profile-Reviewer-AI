@@ -25,7 +25,7 @@ function AreaChartGitHub({ username }) {
         setError("");
 
         const response = await fetch(
-          "http://127.0.0.1:8000/contributions",
+          "/contributions",
           {
             method: "POST",
             headers: {
@@ -34,8 +34,11 @@ function AreaChartGitHub({ username }) {
             body: JSON.stringify({ username })
           }
         );
+       
 
         const result = await response.json();
+
+       
 
         if (!response.ok) {
           throw new Error(result.error || "Failed to fetch contributions");

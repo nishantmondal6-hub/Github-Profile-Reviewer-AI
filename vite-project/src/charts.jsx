@@ -4,6 +4,7 @@ import { Pie,PieChart,Cell,Tooltip,ResponsiveContainer} from 'recharts';
 const DonutCharts = ({ score = 0 }) => {
 
   const maxscore = 100;
+  const actualScore = Math.max(0, Math.min(100, Number(score) || 0));
 
   const data = [
     { name: 'score', value: score },
@@ -35,7 +36,7 @@ const DonutCharts = ({ score = 0 }) => {
       </ResponsiveContainer>
 
       <div className="sco">
-      <h2>{score}/100</h2>
+      <h2>{actualScore}/100</h2>
     </div>
     </div>
     

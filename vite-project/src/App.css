@@ -487,3 +487,35 @@ body {
     color: white;
     
 }
+.TopRepos {
+    margin-top: 20px;
+    width: 100%;
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.TopRepos h3 {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.repo-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 33.33%;
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.repo-row {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    width: 100%;
+}

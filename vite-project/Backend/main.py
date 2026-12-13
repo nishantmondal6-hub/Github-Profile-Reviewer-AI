@@ -1,300 +1,280 @@
-import json
 import os
+import json
 import requests
 
-from pathlib import Path
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 from groq import Groq
 
+load_dotenv()
 
-BASE_DIR = Path(__file__).resolve().parent
-ENV_FILE = BASE_DIR / ".env"
-
-load_dotenv(dotenv_path=ENV_FILE, override=True)
-
-GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
-GROQ_API_KEY = os.getenv("GROQ_API_KEY")
-
-
-app = FastAPI()
+app = FastAPI(title="GitHub Profile Reviewer AI")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-client = Groq(api_key=GROQ_API_KEY) if GROQ_API_KEY else None
+GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-base_url = "https://api.github.com/users/"
-graphql_url = "https://api.github.com/graphql"
+client = Groq(api_key=GROQ_API_KEY)
+
+github_headers = {
+    "Accept": "application/vnd.github+json"
+}
+
+if GITHUB_TOKEN:
+    github_headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+
+
+class ReviewRequest(BaseModel):
+    username: str
 
 
 def profile_review(profile_data):
-    if client is None:
-        raise RuntimeError("GROQ_API_KEY not configured")
-
     prompt = f"""
-    You are a GitHub Profile Reviewer AI.
+You are an expert GitHub profile reviewer.
 
-    Analyze this GitHub profile data:
+Analyze the following GitHub profile and provide:
+1. A profile score from 0 to 100.
+2. A detailed Markdown review.
+3. Strengths of the profile.
+4. Areas that need improvement.
+5. Recommendations to improve the profile.
 
-    {profile_data}
+Profile Data:
+{json.dumps(profile_data, indent=2)}
 
-    Give a detailed review.
+Return only valid JSON in this format:
+{{
+    "score": 85,
+    "review": "Your detailed Markdown review"
+}}
+"""
 
-    Include:
-    1. Overall Profile Score out of 100
-    2. Profile Strengths
-    3. Areas to Improve
-    4. Recommendations
-    5. Final Verdict
-
-    Be helpful, constructive, and beginner-friendly.
-
-    Return ONLY valid JSON in this exact structure:
-
-    {{
-        "score": 85,
-        "review": "Your detailed markdown review here"
-    }}
-
-    The score must be an integer between 0 and 100.
-    The review should contain the complete detailed analysis in Markdown.
-    """
-
-    chat_completion = client.chat.completions.create(
+    response = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
         messages=[
+            {
+                "role": "system",
+                "content": "You are an expert GitHub profile reviewer. Return valid JSON only."
+            },
             {
                 "role": "user",
                 "content": prompt
             }
         ],
-        model="openai/gpt-oss-120b",
         response_format={"type": "json_object"}
     )
 
-    result = chat_completion.choices[0].message.content
-
+    result = response.choices[0].message.content
     return json.loads(result)
 
 
 @app.post("/review")
-def get_user_info(request: dict):
-    try:
-        name = request.get("username", "").strip()
-        if not name:
-            return {"error": "Username is required"}
+def review_github_profile(request: ReviewRequest):
+    username = request.username.strip()
 
-        response = requests.get(
-            f"{base_url}{name}",
-            headers={
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "GitHub-Profile-Reviewer"
-            },
+    if not username:
+        raise HTTPException(status_code=400, detail="Username cannot be empty")
+
+    profile_url = f"https://api.github.com/users/{username}"
+
+    profile_response = requests.get(
+        profile_url,
+        headers=github_headers,
+        timeout=15
+    )
+
+    if profile_response.status_code == 404:
+        raise HTTPException(status_code=404, detail="GitHub user not found")
+
+    if profile_response.status_code != 200:
+        raise HTTPException(
+            status_code=profile_response.status_code,
+            detail="Failed to fetch GitHub profile"
+        )
+
+    profile = profile_response.json()
+
+    repos_url = f"https://api.github.com/users/{username}/repos"
+
+    repos_response = requests.get(
+        repos_url,
+        headers=github_headers,
+        params={
+            "per_page": 100,
+            "page": 1,
+            "sort": "updated"
+        },
+        timeout=15
+    )
+
+    if repos_response.status_code != 200:
+        raise HTTPException(
+            status_code=repos_response.status_code,
+            detail="Failed to fetch repositories"
+        )
+
+    repos = repos_response.json()
+
+    total_stars = sum(
+        repo.get("stargazers_count", 0)
+        for repo in repos
+    )
+
+    language_totals = {}
+
+    for repo in repos:
+        languages_url = repo.get("languages_url")
+
+        if not languages_url:
+            continue
+
+        language_response = requests.get(
+            languages_url,
+            headers=github_headers,
             timeout=15
         )
 
-        if response.status_code == 404:
-            return {"error": "GitHub user not found!"}
+        if language_response.status_code == 200:
+            languages = language_response.json()
 
-        if response.status_code == 403:
-            return {
-                "error": "GitHub API rate limit reached. Try again later."
-            }
-
-        response.raise_for_status()
-
-        profile_data = response.json()
-
-        repos_response = requests.get(
-            f"{base_url}{name}/repos",
-            headers={
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "GitHub-Profile-Reviewer"
-            },
-            params={
-                "per_page": 100,
-                "page": 1
-            },
-            timeout=15
-        )
-
-        repos_response.raise_for_status()
-        repos = repos_response.json()
-
-        total_stars = sum(
-            repo.get("stargazers_count", 0)
-            for repo in repos
-        )
-
-        language_totals = {}
-        headers = {
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "GitHub-Profile-Reviewer"
-        }
-
-        if GITHUB_TOKEN:
-            headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
-
-        for repo in repos:
-            try:
-                lang_response = requests.get(
-                    repo["languages_url"],
-                    headers=headers,
-                    timeout=15
+            for language, bytes_count in languages.items():
+                language_totals[language] = (
+                    language_totals.get(language, 0) + bytes_count
                 )
 
-                if lang_response.status_code == 200:
-                    languages = lang_response.json()
-                    for language, byte_count in languages.items():
-                        language_totals[language] = (
-                            language_totals.get(language, 0) + byte_count
-                        )
-            except requests.exceptions.RequestException as e:
-                print("Language API Error:", e)
-
-        try:
-            ai_result = profile_review(profile_data)
-            review = ai_result["review"]
-            profile_score = ai_result["score"]
-
-            if not isinstance(profile_score, int):
-                profile_score = int(profile_score)
-            profile_score = max(0, min(profile_score, 100))
-
-        except Exception as ai_error:
-            print("AI Review Error:", ai_error)
-            review = "AI review temporarily unavailable."
-            profile_score = 0
-
-        return {
-            "username": name,
-            "profile": profile_data,
-            "review": review,
-            "total_stars": total_stars,
-            "profile_score": profile_score,
-            "languages": language_totals
+    try:
+        ai_result = profile_review({
+    "profile": {
+        "login": profile.get("login"),
+        "bio": profile.get("bio"),
+        "public_repos": profile.get("public_repos"),
+        "followers": profile.get("followers"),
+        "following": profile.get("following")
+    },
+    "repositories": [
+        {
+            "name": repo.get("name"),
+            "description": repo.get("description"),
+            "stars": repo.get("stargazers_count"),
+            "language": repo.get("language")
         }
+        for repo in repos[:5]
+    ],
+    "total_stars": total_stars,
+    "languages": language_totals
+})
+        review = ai_result.get("review", "")
+        profile_score = int(ai_result.get("score", 0))
 
-    except requests.exceptions.RequestException as e:
-        print("Profile API Error:", e)
-        return {"error": "GitHub profile request failed"}
+        profile_score = max(0, min(100, profile_score))
 
     except Exception as e:
-        print("Backend Error:", e)
-        return {"error": "Something went wrong on the server."}
+        review = f"AI review could not be generated: {str(e)}"
+        profile_score = 0
+
+
+    top_repos = sorted(
+    repos,
+    key=lambda repo: repo.get("stargazers_count", 0),
+    reverse=True
+)[:5]
+
+    return {
+        "username": username,
+        "profile": profile,
+        "review": review,
+        "total_stars": total_stars,
+        "profile_score": profile_score,
+        "languages": language_totals,
+        "top_repos": top_repos,
+    }
 
 
 @app.post("/contributions")
-def get_contributions(request: dict):
+def get_contributions(request: ReviewRequest):
+    username = request.username.strip()
 
-    try:
-        username = request.get("username", "").strip()
+    if not username:
+        raise HTTPException(status_code=400, detail="Username cannot be empty")
 
-        if not username:
-            return {"error": "Username is required"}
+    if not GITHUB_TOKEN:
+        raise HTTPException(
+            status_code=500,
+            detail="GITHUB_TOKEN is missing from environment variables"
+        )
 
-        if not GITHUB_TOKEN:
-            return {
-                "error": "GitHub token not configured. Check your .env file."
-            }
+    graphql_url = "https://api.github.com/graphql"
 
-        query = """
-        query($username: String!) {
-            user(login: $username) {
-                contributionsCollection {
-                    contributionCalendar {
-                        totalContributions
-                        weeks {
-                            contributionDays {
-                                date
-                                contributionCount
-                                color
-                                weekday
-                            }
+    query = """
+    query($username: String!) {
+        user(login: $username) {
+            contributionsCollection {
+                contributionCalendar {
+                    totalContributions
+                    weeks {
+                        contributionDays {
+                            date
+                            contributionCount
+                            color
                         }
                     }
                 }
             }
         }
-        """
+    }
+    """
 
-        response = requests.post(
-            graphql_url,
-            headers={
-                "Authorization": f"Bearer {GITHUB_TOKEN}",
-                "Accept": "application/vnd.github+json",
-                "Content-Type": "application/json",
-                "User-Agent": "GitHub-Profile-Reviewer"
-            },
-            json={
-                "query": query,
-                "variables": {
-                    "username": username
-                }
-            },
-            timeout=20
+    graphql_headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Content-Type": "application/json"
+    }
+
+    payload = {
+        "query": query,
+        "variables": {
+            "username": username
+        }
+    }
+
+    response = requests.post(
+        graphql_url,
+        headers=graphql_headers,
+        json=payload,
+        timeout=15
+    )
+
+    if response.status_code != 200:
+        raise HTTPException(
+            status_code=response.status_code,
+            detail="Failed to fetch contribution data"
         )
 
-        if response.status_code != 200:
+    data = response.json()
 
-            print("GitHub Status:", response.status_code)
-            print("GitHub Response:", response.text)
+    if "errors" in data:
+        raise HTTPException(
+            status_code=400,
+            detail=data["errors"]
+        )
 
-            return {
-                "error": "GitHub API request failed",
-                "status_code": response.status_code,
-                "details": response.text
-            }
+    user_data = data.get("data", {}).get("user")
 
-        result = response.json()
+    if not user_data:
+        raise HTTPException(status_code=404, detail="GitHub user not found")
 
-        if result.get("errors"):
+    calendar = user_data["contributionsCollection"]["contributionCalendar"]
 
-            print("GraphQL Errors:", result["errors"])
-
-            return {
-                "error": "GitHub GraphQL error",
-                "details": result["errors"]
-            }
-
-        user = result.get("data", {}).get("user")
-
-        if not user:
-            return {
-                "error": "GitHub user not found"
-            }
-
-        calendar = user["contributionsCollection"]["contributionCalendar"]
-
-        return {
-            "username": username,
-            "total_contributions": calendar["totalContributions"],
-            "weeks": calendar["weeks"]
-        }
-
-    except requests.exceptions.Timeout:
-        return {
-            "error": "GitHub API request timed out. Try again."
-        }
-
-    except requests.exceptions.RequestException as e:
-        print("Contribution API Error:", e)
-
-        return {
-            "error": "Could not connect to GitHub API"
-        }
-
-    except Exception as e:
-        print("Contribution Backend Error:", e)
-
-        return {
-            "error": str(e)
-        }
+    return {
+        "username": username,
+        "total_contributions": calendar["totalContributions"],
+        "weeks": calendar["weeks"]
+    }

@@ -12,11 +12,13 @@ const dummyData = [
     { name: "TypeScript", value: 15 }
 ];
 
-const realData = Object.entries(languages).map(([name, value]) => ({
-    name,
-    value: Number(value)
-}));
-
+const realData = Object.entries(languages)
+    .map(([name, value]) => ({
+        name,
+        value: Number(value)
+    }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 5);
 const data = realData.length > 0 ? realData : dummyData;
 const colors = [ "blue", "green", "yellow", "red" ];
 

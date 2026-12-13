@@ -30,6 +30,7 @@ function HomePage() {
   const [review, setReview] = useState("");
   const [profileScore, setProfileScore] = useState(0);
   const [languageData, setLanguageData] = useState({});
+  const [topRepos, setTopRepos] = useState([]);
  
   const navigate = useNavigate();
 
@@ -46,7 +47,7 @@ function HomePage() {
     setError("");
 
     try {
-        const response = await fetch("http://127.0.0.1:8000/review", {
+        const response = await fetch("/review", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -59,6 +60,11 @@ function HomePage() {
         const data = await response.json();
         setLanguageData(data.languages);
         setProfileScore(data.profile_score);
+        console.log("PROFILE SCORE FROM API:", data.profile_score);
+        setTopRepos(data.top_repos || []);
+        console.log("FULL BACKEND DATA:", data);
+        console.log("TOP REPOS:", data.top_repos);
+        console.log("ALL KEYS:", Object.keys(data));
 
 
         if (!response.ok || data.error) {
@@ -222,7 +228,33 @@ function HomePage() {
           <img src={trophy} alt="" />
         </span>
         <h3 className="repo">Top Repositories</h3>
+
+
+
+  <div className="repo-row">
+          
+  {topRepos.slice(0, 3).map((repo) => (
+    <div className="repo-card" key={repo.id}>
+      <div className="repo-info">
+        <span className="repo-name">{repo.name}</span>
+        <span className="repo-stars">⭐ {repo.stargazers_count}</span>
       </div>
+
+      <a
+        href={repo.html_url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="repo-btn"
+      >
+        View
+        
+      </a>
+      
+
+    </div>
+  ))}
+      </div>
+       </div> 
       
       <div className="AI">
         <span className="air">
@@ -256,13 +288,6 @@ function HomePage() {
             Analysis of your profile.</p>
            
           </span>
-        
-            
-
-        
-       
-      
-       
         
          
       </div>
