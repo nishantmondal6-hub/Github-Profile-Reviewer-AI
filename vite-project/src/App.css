@@ -342,13 +342,13 @@ body {
     width: 240px;
     border-radius: 15px;
     height: 23px;
-    background-color: rgb(235, 235, 235);
-    color: white;
-
+    background-color: rgb(255, 255, 255);
+  
 }
 .form button {
     border-radius: 15px;
     height: 23px;
+
 }
 
 .tro {
@@ -436,4 +436,54 @@ body {
     color: white;
     padding: 20px;
     font-size: 13px;
+}
+
+.cc {
+    padding-left: 30px;
+    position: relative;
+    top: 30px;
+}
+.yes {
+    gap: 900px;
+}
+
+.ur {
+    position: relative;
+    top: 35px;
+    border: whites;
+    border-radius: 15px;
+    padding: 0;
+    box-sizing: border-box;
+    display: inline-block;
+    right: -20px;
+
+   
+
+}
+
+.any {
+    color: white;
+    position: absolute;
+    top: 620px;
+    right: 130px;
+
+}
+.every {
+    position: absolute;
+    top: 670px;
+    color: white;
+    right: 105px;
+}
+.content {
+    color: white;
+}
+
+.ai-response {
+    color: white;
+    white-space: pre-line;
+}
+
+.dw {
+    color: white;
+    
 }

@@ -1,6 +1,7 @@
 {
   "dependencies": {
     "react-github-calendar": "^5.0.9",
+    "react-router-dom": "^7.18.7",
     "recharts": "^3.11.3"
   }
 }

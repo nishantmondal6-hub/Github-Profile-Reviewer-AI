@@ -1,5 +1,5 @@
-import React from 'react';
 import { useState } from 'react';
+
 import './App.css'
 import calendar from './assets/calendar.svg'
 import star from './assets/star.svg'
@@ -9,21 +9,27 @@ import code from './assets/code.svg'
 import flame from './assets/flame.svg'
 import trophy from './assets/trophy.svg'
 import sparkle from './assets/sparkle.svg'
+import document from './assets/document.svg'
 import back from './assets/barback.jpeg'
 import DonutCharts from "./charts"
 import LangCharts from "./piechart"
 import Activitymap from "./ActivityHeatmap.jsx";
 import AreaChartGitHub from "./Areachart.jsx";
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
+import ReviewPage from "./Reviewpage";
 
 
 
 
-function App() {
+
+function HomePage() {
   const [githubData, setGithubData] = useState(null);
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [totalStars, setTotalStars] = useState(0);
+  const [review, setReview] = useState("");
+  const navigate = useNavigate();
 
   const fetchGithub = async (e) => {
     e.preventDefault();
@@ -51,18 +57,20 @@ function App() {
 
 
         if (!response.ok || data.error) {
-            throw new Error(data.error || "Failed to fetch profile");
+
+          throw new Error(data.error || "Failed to fetch profile");
+        
         }
 
         setGithubData(data.profile);
 
         setTotalStars(data.total_stars);
-
-        console.log("GitHub Profile:", data.profile);
-
-    } catch (err) {
+        setReview(data.review);
+      
+      } catch (err) {
         setError(err.message);
         setGithubData(null);
+        setReview("");
     } finally {
         setLoading(false);
     }
@@ -122,7 +130,7 @@ function App() {
       
        <span className="cal">
         
-        <img src={calendar}></img>
+        <img src={calendar} alt="" />
        </span>
       
   <h3 className="t">Total Repositories</h3>
@@ -135,7 +143,7 @@ function App() {
 
     <div className="stars">
       <span className="st">
-        <img src={star}></img>
+        <img src={star} alt="" />
       </span>
       <h3 className="star">Total Stars</h3>
       <div className="stop">
@@ -145,7 +153,7 @@ function App() {
 
     <div className="follow">
       <span className="fol">
-        <img src={user}></img>
+        <img src={user} alt="" />
       </span>
       <h3 className="f">Total Followers</h3>
       <div className="shape">
@@ -158,7 +166,7 @@ function App() {
     </div>
     <div className="following">
       <span className="foll">
-        <img src={user}></img>
+        <img src={user} alt="" />
       </span>
       <h3 className="fo">Total Following</h3>
       <div className="suuuu">
@@ -182,21 +190,21 @@ function App() {
     <div className="statss">
       <div className="contri">
         <span className="co">
-          <img src={chart}></img>
+          <img src={chart} alt="" />
         </span>
         <h3 className="con">Contribution Activity</h3>
         <AreaChartGitHub username={username} />
       </div>
       <div className="lang">
         <span className="langu">
-          <img src={code}></img>
+          <img src={code} alt="" />
         </span>
         <h3 className="lan">Language Breakdown</h3>
         <LangCharts />
       </div>
       <div className="heat">
         <span className="hm">
-          <img src={flame}></img>
+          <img src={flame} alt="" />
         </span>
         <h3 className="map">Activity HeatMap</h3>
         <Activitymap username={githubData?.login} />
@@ -206,20 +214,68 @@ function App() {
     <div className="statsss">
       <div className="tooo">
         <span className="tr">
-          <img src={trophy}></img>
+          <img src={trophy} alt="" />
         </span>
         <h3 className="repo">Top Repositories</h3>
       </div>
+      
       <div className="AI">
         <span className="air">
-          <img src={sparkle}></img>
+          <img src={sparkle} alt="" />
         </span>
         
         <h3 className="review">AI Review</h3>
+        
+         
+        <span className="cc">
+          <img src={document} alt="" />
+        </span>
+
+       
+           <span className="ur">
+          <button
+          
+            onClick={() => navigate("/review", { state: { review } })}
+          >
+            Get Detail Analysis
+          </button>
+          </span>
+
+          <span className="any">
+          <h3>Your Profile Looks Excellent!</h3>
+       
+            
+          </span>
+          <span className="every">
+           <p>Click the button below to get the Detail<br />
+            Analysis of your profile.</p>
+           
+          </span>
+        
+            
+
+        
+       
+      
+       
+        
+         
       </div>
     </div>
-    </>
-  )
+  
+        </>
+  );
+}
+
+function App() {
+  return (
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/review" element={<ReviewPage />} />
+          </Routes>
+        </BrowserRouter>
+  );
 }
 
 export default App;
